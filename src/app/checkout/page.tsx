@@ -1,16 +1,14 @@
 import CheckoutForm from "@/components/checkout/checkout-form";
 import { getPrestashopConfig } from "@/lib/config";
-import { getCartIdFromCookies } from "@/lib/cart-cookie";
 import { formatCurrency } from "@/lib/format";
-import { fetchCart } from "@/lib/prestashop";
+import { getCartController } from "@/container/cart";
 
 function formatMoney(amount: number) {
   return formatCurrency(amount);
 }
 
 export default async function CheckoutPage() {
-  const cartId = await getCartIdFromCookies();
-  const cart = cartId ? await fetchCart(cartId) : null;
+  const cart = await getCartController().fetchCurrent();
 
   if (!cart || cart.items.length === 0) {
     return (

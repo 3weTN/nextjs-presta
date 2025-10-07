@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { clearCartCookie } from "@/lib/cart-cookie";
-import { submitCheckout } from "@/lib/prestashop";
 import type { CheckoutPayload } from "@/lib/types";
+import { getCheckoutService } from "@/container/checkout";
 
 export interface CheckoutFormInput {
   payload: CheckoutPayload;
@@ -15,9 +15,11 @@ export interface CheckoutResult {
   error?: string;
 }
 
-export async function placeOrder({ payload }: CheckoutFormInput): Promise<CheckoutResult> {
+export async function placeOrder({
+  payload,
+}: CheckoutFormInput): Promise<CheckoutResult> {
   try {
-    const orderId = await submitCheckout(payload);
+    const orderId = await getCheckoutService().submitCheckout(payload);
     clearCartCookie();
     revalidatePath("/cart");
     return { success: true, orderId };

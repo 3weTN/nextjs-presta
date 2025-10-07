@@ -1,10 +1,8 @@
-import CartView from "@/components/cart/cart-view";
-import { getCartIdFromCookies } from "@/lib/cart-cookie";
-import { fetchCart } from "@/lib/prestashop";
+import CartView from "@/views/cart/cart-view";
+import { getCartController } from "@/container/cart";
 
 export default async function CartPage() {
-  const cartId = await getCartIdFromCookies();
-  const cart = cartId ? await fetchCart(cartId) : null;
+  const cart = await getCartController().fetchCurrent();
 
   return (
     <div className="flex flex-col gap-6">
