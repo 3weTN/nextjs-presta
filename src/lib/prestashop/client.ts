@@ -62,7 +62,6 @@ export async function prestashopRequest<T = unknown>(
   { searchParams, rawBody, headers, ...init }: PrestashopRequestOptions = {}
 ): Promise<T> {
   const url = buildUrl(path, searchParams);
-  console.log("Requesting", url.toString());
   const requestHeaders = new Headers(headers);
 
   if (!requestHeaders.has("Authorization")) {

@@ -1,8 +1,8 @@
 import { getPrestashopConfig } from "@/lib/config";
-import { Cart, CartItem } from "@/lib/types";
 import { prestashopRequest } from "@/lib/prestashop/client";
 import { fetchProductById } from "@/lib/prestashop/products";
 import { ensureArray, toNumber } from "@/lib/prestashop/utils";
+import { Cart, CartItem } from "@/lib/types";
 
 interface RawCartRow {
   id?: string;
@@ -433,7 +433,6 @@ function sleep(ms: number): Promise<void> {
 async function fetchCartRaw(cartId: number): Promise<RawCart> {
   const maxAttempts = 6;
   const baseDelayMs = 250;
-  console.log("Fetching cart", cartId);
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const payload = await prestashopRequest<CartResponse>(
@@ -468,19 +467,13 @@ async function fetchCartRaw(cartId: number): Promise<RawCart> {
           } as unknown as Record<string, string>,
         }
       );
-      console.log("List payload", listPayload);
       const cartsValue = (listPayload as { carts?: unknown }).carts;
-      console.log("Carts value", cartsValue);
       // Some servers return { carts: { cart: [...] } }, others return { carts: [...] }
       if (Array.isArray(cartsValue) && cartsValue.length > 0) {
-        console.log("Carts value is array", cartsValue[0]);
         return cartsValue[0] as RawCart;
       }
-      console.log("Carts value", cartsValue);
       const cartsContainer = cartsValue as { cart?: unknown } | undefined;
-      console.log("Carts container", cartsContainer);
       const cartList = cartsContainer?.cart;
-      console.log("Cart list", cartList);
       if (Array.isArray(cartList) && cartList.length > 0) {
         return cartList[0] as RawCart;
       }
@@ -545,9 +538,7 @@ export async function setCartItemQuantity(
   input: ModifyCartItemInput
 ): Promise<Cart> {
   const rawCart = await fetchCartRaw(input.cartId);
-  console.log("Raw cart", rawCart);
   const rows = normalizeRows(rawCart);
-  console.log("Rows", rows);
   let updatedRows = upsertCartRow(rows, input);
   // Merge duplicate rows for same product/attribute/address into one row
   const merged: Record<string, RawCartRow> = {};
@@ -568,9 +559,7 @@ export async function setCartItemQuantity(
     }
   }
   updatedRows = Object.values(merged);
-  console.log("Updated rows", updatedRows);
   const xml = serializeCartXml(rawCart, updatedRows);
-  console.log("XML", xml);
   await prestashopRequest(`/api/carts/${input.cartId}`, {
     method: "PUT",
     rawBody: xml,
@@ -580,9 +569,7 @@ export async function setCartItemQuantity(
   const maxAttempts = 5;
   const baseDelayMs = 150;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    console.log("input.cartId", input.cartId);
     const cart = await fetchCart(input.cartId);
-    console.log("Cart ----------------", cart);
     if (cart) {
       return cart;
     }
