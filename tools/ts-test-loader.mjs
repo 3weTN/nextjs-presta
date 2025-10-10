@@ -16,10 +16,6 @@ const tsCompilerOptions = {
   allowJs: true,
 };
 
-function isTypeScriptFile(url) {
-  return url.endsWith(".ts") || url.endsWith(".tsx");
-}
-
 export async function resolve(specifier, context, defaultResolve) {
   if (specifier === "next/headers" || specifier === "next/headers.js") {
     const stubPath = resolvePath(projectRoot, "tests/stubs/next-headers.ts");

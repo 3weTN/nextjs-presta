@@ -42,6 +42,8 @@ interface RawCart {
           cart_row?: Array<RawCartRow> | RawCartRow;
         };
   };
+  delivery_option?: string;
+  secure_key?: string;
 }
 
 interface CartResponse {
@@ -141,6 +143,8 @@ ${idSegment}    <id_address_delivery>${ensureValue(
     <gift>${ensureValue(cart.gift, 0)}</gift>
     <gift_message>${cart.gift_message ?? ""}</gift_message>
     <message>${cart.message ?? ""}</message>
+    <delivery_option><![CDATA[${cart.delivery_option ?? ""}]]></delivery_option>
+    <secure_key><![CDATA[${cart.secure_key ?? ""}]]></secure_key>
 ${
   rows.length
     ? `    <associations>\n      <cart_rows>${rowsXml}</cart_rows>\n    </associations>`
@@ -367,36 +371,87 @@ export interface CreateCartInput {
   invoiceAddressId?: number;
 }
 
+interface CustomerResponse {
+  prestashop?: { customer?: { secure_key?: string } };
+  customer?: { secure_key?: string };
+}
+
 export async function createCart(
   input: CreateCartInput = {},
   initialRows: CreateCartRowInput[] = []
 ): Promise<number> {
   const config = getPrestashopConfig();
-  const customerId = input.customerId ?? config.defaultCustomerId ?? undefined;
-  const guestId = input.guestId ?? config.defaultGuestId ?? undefined;
 
-  const defaultAddressId = input.deliveryAddressId ?? 0;
-  const rawRows = toRawCartRows(initialRows, defaultAddressId);
+  const customerId = input.customerId ?? config.defaultCustomerId;
+  const guestId = input.guestId ?? config.defaultGuestId;
+  const deliveryAddressId =
+    input.deliveryAddressId ??
+    config.defaultAddressDeliveryId ??
+    0;
+  const invoiceAddressId =
+    input.invoiceAddressId ??
+    config.defaultAddressInvoiceId ??
+    deliveryAddressId ??
+    0;
+  const carrierId = input.carrierId ?? config.defaultCarrierId ?? 0;
+  const currencyId = input.currencyId ?? config.defaultCurrencyId;
+  const languageId = input.languageId ?? config.defaultLanguageId;
 
+  // Fetch customer's secure_key (required for valid order creation)
+  let secureKey = "";
+  if (customerId) {
+    try {
+      const customerResponse = await prestashopRequest<CustomerResponse>(
+        `/api/customers/${customerId}`,
+        { searchParams: { display: "full" } }
+      );
+      secureKey =
+        customerResponse?.customer?.secure_key ??
+        customerResponse?.prestashop?.customer?.secure_key ??
+        "";
+    } catch (error) {
+      console.warn("Could not fetch customer secure_key:", error);
+    }
+  }
+  if (!secureKey && config.defaultSecureKey) {
+    secureKey = config.defaultSecureKey;
+  }
+
+  // Prepare delivery_option JSON (required for cart→order conversion)
+  const deliveryOption =
+    config.defaultAddressDeliveryOption ??
+    (deliveryAddressId > 0 && carrierId > 0
+      ? `{"${deliveryAddressId}":"${carrierId},"}`
+      : "");
+
+  // Build cart rows
+  const rawRows = toRawCartRows(initialRows, deliveryAddressId);
+
+  // Build the raw cart payload
   const payloadCart: RawCart = {
-    id: undefined,
-    id_address_delivery: String(defaultAddressId),
-    id_address_invoice: String(input.invoiceAddressId ?? 0),
-    id_currency: String(input.currencyId ?? config.defaultCurrencyId),
-    id_customer: customerId !== undefined ? String(customerId) : undefined,
-    id_guest: guestId !== undefined ? String(guestId) : undefined,
-    id_lang: String(input.languageId ?? config.defaultLanguageId),
+    id_address_delivery: String(deliveryAddressId),
+    id_address_invoice: String(invoiceAddressId),
+    id_currency: String(currencyId),
+    id_customer: customerId ? String(customerId) : undefined,
+    id_guest: guestId ? String(guestId) : undefined,
+    id_lang: String(languageId),
     id_shop_group: String(config.defaultShopGroupId ?? 1),
     id_shop: String(config.defaultShopId ?? 1),
-    id_carrier: String(input.carrierId ?? config.defaultCarrierId ?? 0),
+    id_carrier: String(carrierId),
     recyclable: "0",
     gift: "0",
+    gift_message: "",
+    message: "",
+    delivery_option: deliveryOption,
+    secure_key: secureKey,
     associations: rawRows.length
       ? { cart_rows: { cart_row: rawRows.length === 1 ? rawRows[0] : rawRows } }
       : undefined,
   };
 
+  // Serialize to XML for PrestaShop Webservice
   const xml = serializeCartXml(payloadCart, rawRows);
+
   try {
     const response = await prestashopRequest<CartResponse>("/api/carts", {
       method: "POST",
@@ -405,13 +460,16 @@ export async function createCart(
 
     const cartId = Number.parseInt(response.cart?.id ?? "0", 10);
     if (!cartId) {
-      throw new Error("Failed to create cart in PrestaShop.");
+      throw new Error("Failed to create cart in PrestaShop: empty ID.");
     }
+
+    console.log(`Cart created successfully: ID ${cartId}`);
     return cartId;
   } catch (error) {
+    console.error("Failed to create cart in PrestaShop", error);
     if (error instanceof Error && "payload" in error) {
       console.error(
-        "Failed to create cart in PrestaShop",
+        "Response payload:",
         JSON.stringify((error as { payload?: unknown }).payload, null, 2)
       );
     }

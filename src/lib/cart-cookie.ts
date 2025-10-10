@@ -4,7 +4,8 @@ const CART_COOKIE_NAME = "ps_cart_id";
 const CART_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 export async function getCartIdFromCookies(): Promise<number | null> {
-  const value = (await cookies()).get(CART_COOKIE_NAME)?.value;
+  const jar = await cookies();
+  const value = jar.get(CART_COOKIE_NAME)?.value;
   if (!value) {
     return null;
   }

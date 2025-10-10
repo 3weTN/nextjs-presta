@@ -20,7 +20,7 @@ export async function placeOrder({
 }: CheckoutFormInput): Promise<CheckoutResult> {
   try {
     const orderId = await getCheckoutService().submitCheckout(payload);
-    clearCartCookie();
+    await clearCartCookie();
     revalidatePath("/cart");
     return { success: true, orderId };
   } catch (error) {

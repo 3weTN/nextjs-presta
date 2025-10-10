@@ -1,14 +1,56 @@
+import Link from "next/link";
 import CheckoutForm from "@/components/checkout/checkout-form";
 import { getPrestashopConfig } from "@/lib/config";
 import { formatCurrency } from "@/lib/format";
 import { getCartController } from "@/container/cart";
 
+type CheckoutSearchParams = {
+  success?: string;
+  orderId?: string;
+};
+
 function formatMoney(amount: number) {
   return formatCurrency(amount);
 }
 
-export default async function CheckoutPage() {
+interface CheckoutPageProps {
+  searchParams?: Promise<CheckoutSearchParams>;
+}
+
+export default async function CheckoutPage({
+  searchParams,
+}: CheckoutPageProps) {
+  const resolvedSearchParams =
+    ((await searchParams) ?? {}) as CheckoutSearchParams;
+  const orderPlaced = resolvedSearchParams.success === "1";
+  const orderId = resolvedSearchParams.orderId;
   const cart = await getCartController().fetchCurrent();
+
+  if ((!cart || cart.items.length === 0) && orderPlaced) {
+    return (
+      <div className="space-y-6 rounded-3xl border border-zinc-200 bg-white p-12 text-center shadow-sm">
+        <h1 className="text-3xl font-semibold text-zinc-900">Thank you!</h1>
+        <p className="text-sm text-zinc-500">
+          Your order is received. A confirmation email was sent to your email address
+          {orderId ? ` (Order #${orderId})` : ""}.
+        </p>
+        <div className="flex justify-center gap-3">
+          <Link
+            href="/"
+            className="rounded-full bg-zinc-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-zinc-700"
+          >
+            Continue shopping
+          </Link>
+          <Link
+            href="/cart"
+            className="rounded-full border border-zinc-200 px-6 py-3 text-sm font-semibold text-zinc-700 transition hover:border-zinc-400"
+          >
+            Review cart
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!cart || cart.items.length === 0) {
     return (
@@ -28,10 +70,20 @@ export default async function CheckoutPage() {
   };
 
   const itemCount = cart.items.reduce((total, item) => total + item.quantity, 0);
+  const successBanner = orderPlaced ? (
+    <div className="rounded-3xl border border-green-100 bg-green-50 px-6 py-4 text-sm text-green-800">
+      <p className="font-semibold">Order confirmed!</p>
+      <p>
+        Your order is received. A confirmation email was sent to your email address
+        {orderId ? ` (Order #${orderId})` : ""}.
+      </p>
+    </div>
+  ) : null;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <div className="space-y-6">
+        {successBanner}
         <header className="space-y-2">
           <p className="text-sm uppercase tracking-[0.4em] text-zinc-400">Checkout</p>
           <h1 className="text-3xl font-semibold text-zinc-900">Secure payment</h1>

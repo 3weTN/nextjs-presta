@@ -10,6 +10,12 @@ export interface PrestashopEnvironmentConfig {
   defaultShopId?: number;
   defaultShopGroupId?: number;
   defaultPaymentModule?: string;
+  defaultOrderStateId?: number;
+  defaultAddressDeliveryOption?: string;
+  defaultAddressInvoiceOption?: string;
+  defaultAddressDeliveryId?: number;
+  defaultAddressInvoiceId?: number;
+  defaultSecureKey?: string;
 }
 
 type RequiredKey = "PRESTASHOP_API_URL" | "PRESTASHOP_API_KEY";
@@ -66,10 +72,25 @@ export function getPrestashopConfig(): PrestashopEnvironmentConfig {
     defaultGuestId: readOptionalNumericEnv("PRESTASHOP_DEFAULT_GUEST_ID"),
     defaultCarrierId: readOptionalNumericEnv("PRESTASHOP_DEFAULT_CARRIER_ID"),
     defaultShopId: readOptionalNumericEnv("PRESTASHOP_DEFAULT_SHOP_ID"),
-    defaultShopGroupId: readOptionalNumericEnv("PRESTASHOP_DEFAULT_SHOP_GROUP_ID"),
+    defaultShopGroupId: readOptionalNumericEnv(
+      "PRESTASHOP_DEFAULT_SHOP_GROUP_ID"
+    ),
     defaultPaymentModule: process.env.PRESTASHOP_DEFAULT_PAYMENT_MODULE?.trim(),
+    defaultOrderStateId: readOptionalNumericEnv(
+      "PRESTASHOP_DEFAULT_ORDER_STATE_ID"
+    ),
+    defaultAddressDeliveryOption:
+      process.env.PRESTASHOP_DEFAULT_ADDRESS_DELIVERY_OPTION?.trim(),
+    defaultAddressInvoiceOption:
+      process.env.PRESTASHOP_DEFAULT_ADDRESS_INVOICE_OPTION?.trim(),
+    defaultAddressDeliveryId: readOptionalNumericEnv(
+      "PRESTASHOP_DEFAULT_ADDRESS_DELIVERY_ID"
+    ),
+    defaultAddressInvoiceId: readOptionalNumericEnv(
+      "PRESTASHOP_DEFAULT_ADDRESS_INVOICE_ID"
+    ),
+    defaultSecureKey: process.env.PRESTASHOP_DEFAULT_SECURE_KEY?.trim(),
   } satisfies PrestashopEnvironmentConfig;
 
   return cachedConfig;
 }
-

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { placeOrder } from "@/actions/checkout";
 import type { Cart, CheckoutAddress } from "@/lib/types";
 
@@ -28,6 +29,7 @@ function createInitialAddress(countryId?: number): CheckoutAddress {
 }
 
 export default function CheckoutForm({ cart, defaults }: CheckoutFormProps) {
+  const router = useRouter();
   const [shippingAddress, setShippingAddress] = useState<CheckoutAddress>(createInitialAddress(defaults.countryId));
   const [billingAddress, setBillingAddress] = useState<CheckoutAddress>(createInitialAddress(defaults.countryId));
   const [useShippingForBilling, setUseShippingForBilling] = useState(true);
@@ -75,11 +77,19 @@ export default function CheckoutForm({ cart, defaults }: CheckoutFormProps) {
         });
 
         if (result.success) {
+          const baseMessage = "Your order is received. A confirmation email was sent to your email address.";
           setResultMessage(
-            result.orderId
-              ? `Success! Order #${result.orderId} has been placed.`
-              : "Success! Your order has been placed.",
+            result.orderId ? `${baseMessage} (Order #${result.orderId})` : baseMessage,
           );
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new Event("cart:updated"));
+          }
+          const params = new URLSearchParams({ success: "1" });
+          if (result.orderId) {
+            params.set("orderId", String(result.orderId));
+          }
+          router.replace(`/checkout?${params.toString()}`);
+          router.refresh();
         } else {
           setResultMessage(result.error ?? "Checkout failed. Please try again.");
         }

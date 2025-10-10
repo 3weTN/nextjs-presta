@@ -78,9 +78,10 @@ The project is structured around a lightweight MVC-inspired pattern, augmented w
 3. **Populate `.env.local`** (values depend on your store):
    - `PRESTASHOP_API_URL` – Base URL, including protocol (e.g. `https://store.example.com`).
    - `PRESTASHOP_API_KEY` – Webservice key with CRUD permissions on required resources.
-   - `PRESTASHOP_DEFAULT_LANGUAGE_ID`, `PRESTASHOP_DEFAULT_CURRENCY_ID`, `PRESTASHOP_DEFAULT_COUNTRY_ID`, `PRESTASHOP_DEFAULT_CARRIER_ID`, `PRESTASHOP_DEFAULT_CUSTOMER_ID`, `PRESTASHOP_DEFAULT_SHOP_ID`, `PRESTASHOP_DEFAULT_SHOP_GROUP_ID`, `PRESTASHOP_DEFAULT_GUEST_ID` – Defaults used when creating carts and orders.
-   - `PRESTASHOP_DEFAULT_PAYMENT_MODULE` – Module identifier, e.g. `bankwire`.
-   - `NEXT_PUBLIC_CURRENCY_CODE` – ISO currency code for formatting (e.g. `EUR`).
+   - `PRESTASHOP_DEFAULT_LANGUAGE_ID`, `PRESTASHOP_DEFAULT_CURRENCY_ID`, `PRESTASHOP_DEFAULT_COUNTRY_ID`, `PRESTASHOP_DEFAULT_CARRIER_ID`, `PRESTASHOP_DEFAULT_CUSTOMER_ID`, `PRESTASHOP_DEFAULT_SHOP_ID`, `PRESTASHOP_DEFAULT_SHOP_GROUP_ID`, `PRESTASHOP_DEFAULT_GUEST_ID` - Defaults used when creating carts and orders.
+   - `PRESTASHOP_DEFAULT_PAYMENT_MODULE` - Module identifier, e.g. `bankwire`.
+   - `PRESTASHOP_DEFAULT_ORDER_STATE_ID` - ID of the order state to assign when validating orders (defaults to `1`).
+   - `NEXT_PUBLIC_CURRENCY_CODE` - ISO currency code for formatting (e.g. `EUR`).
    - `NEXT_PUBLIC_LOCALE` – Locale string (e.g. `en-US`).
 
 > **Tip:** Validate each ID in the PrestaShop back office before running the app; missing IDs typically lead to 400/404 responses from the API.
