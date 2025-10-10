@@ -42,7 +42,16 @@ export default function ProductCard({ product }: ProductCardProps) {
         </div>
         <div className="mt-auto flex items-center justify-between">
           <span className="text-lg font-bold text-zinc-900">{price}</span>
-          <AddToCartButton productId={product.id} variantId={product.variants[0]?.id} />
+          <AddToCartButton
+            productId={product.id}
+            variantId={product.variants[0]?.id}
+            productSummary={{
+              name: product.name,
+              image: product.coverImage ?? product.images[0]?.url ?? null,
+              priceWithTax: product.priceWithTax,
+              priceWithoutTax: product.priceWithoutTax,
+            }}
+          />
         </div>
       </div>
     </div>

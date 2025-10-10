@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/header/site-header";
 import { fetchCategories } from "@/lib/prestashop";
+import CartAddModal from "@/components/cart/cart-add-modal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,6 +43,7 @@ export default async function RootLayout({
         <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-6xl px-4 pb-16 pt-10 sm:px-6">
           {children}
         </main>
+        <CartAddModal />
       </body>
     </html>
   );

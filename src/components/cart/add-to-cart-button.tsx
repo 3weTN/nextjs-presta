@@ -4,16 +4,25 @@ import { addToCart } from "@/actions/cart";
 import useCart from "@/hooks/use-cart";
 import { useTransition } from "react";
 
+interface ProductSummary {
+  name: string;
+  image?: string | null;
+  priceWithTax?: number;
+  priceWithoutTax?: number;
+}
+
 interface AddToCartButtonProps {
   productId: number;
   variantId?: number;
   quantity?: number;
+  productSummary?: ProductSummary;
 }
 
 export default function AddToCartButton({
   productId,
   variantId,
   quantity = 1,
+  productSummary,
 }: AddToCartButtonProps) {
   const [pending, startTransition] = useTransition();
   const { mutate, refresh } = useCart(false);
@@ -25,6 +34,17 @@ export default function AddToCartButton({
       refresh();
       // notify other components (like header) to refresh their cart state
       window.dispatchEvent(new Event("cart:updated"));
+      window.dispatchEvent(
+        new CustomEvent("cart:added", {
+          detail: {
+            cart: updatedCart,
+            productId,
+            variantId,
+            quantity,
+            productSummary,
+          },
+        })
+      );
     });
   };
 
